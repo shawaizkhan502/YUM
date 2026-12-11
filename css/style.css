@@ -1,0 +1,643 @@
+﻿/* ==========================================================================
+   YUM BAKERS & SWEETS — Global stylesheet
+   --------------------------------------------------------------------------
+   Contents
+   01. Design tokens
+   02. Reset & base
+   03. Layout helpers
+   04. Brand intro (single calm scene)
+       4.1 Overlay, watermark & frame
+       4.2 Content & reveal
+       4.3 Logo, divider, headline, note
+       4.4 Skip control & exit
+   05. Homepage shell (temporary stage)
+   06. Responsive adjustments
+   07. Reduced motion
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01. Design tokens
+   ========================================================================== */
+
+:root {
+  /* Brand colours */
+  --color-primary: #C92550;
+  --color-primary-deep: #A7193D;
+  --color-charcoal: #171717;
+  --color-white: #FFFFFF;
+  --color-offwhite: #F7F4F1;
+  --color-beige: #D9B58C;
+
+  /* Supporting tones (derived from the palette) */
+  --color-charcoal-soft: rgba(23, 23, 23, 0.68);
+  --color-charcoal-faint: rgba(23, 23, 23, 0.52);
+  --color-line: rgba(23, 23, 23, 0.12);
+
+  /* Typography */
+  --font-heading: "Montserrat", "Segoe UI", sans-serif;
+  --font-subheading: "Poppins", "Segoe UI", sans-serif;
+  --font-body: "Lato", "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --intro-exit-duration: 700ms;
+
+  /* Layout */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --container: 1200px;
+}
+
+
+/* ==========================================================================
+   02. Reset & base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-offwhite);
+  -webkit-text-size-adjust: 100%;
+}
+
+html.intro-pending,
+html.intro-pending body {
+  overflow: hidden;
+  height: 100%;
+}
+
+html.intro-skip #intro {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--color-offwhite);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   03. Layout helpers
+   ========================================================================== */
+
+.container {
+  width: min(100% - (var(--gutter) * 2), var(--container));
+  margin-inline: auto;
+}
+
+
+/* ==========================================================================
+   04. Brand intro
+   --------------------------------------------------------------------------
+   A calm, single-scene welcome built like an invitation card: warm paper,
+   a fine frame, the logo as the centrepiece and one quiet line of copy.
+   No scene cuts, no dramatic motion — just a soft fade, a small rise and
+   a gentle fade-out into the page.
+   ========================================================================== */
+
+/* 4.1 — Overlay, watermark & frame ---------------------------------------- */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    clamp(4.5rem, 9vh, 6rem)
+    clamp(1.25rem, 5vw, 4.5rem)
+    clamp(2.25rem, 6vh, 3.75rem);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 46% at 50% 42%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(120% 85% at 50% 112%, rgba(201, 37, 80, 0.09) 0%, rgba(201, 37, 80, 0) 64%),
+    linear-gradient(180deg, #FCFAF8 0%, var(--color-offwhite) 100%);
+  color: var(--color-charcoal);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--intro-exit-duration) var(--ease-in-out),
+    visibility 0s linear 0s;
+}
+
+.intro[hidden] {
+  display: none !important;
+}
+
+.intro:focus {
+  outline: none;
+}
+
+/* Oversized serif wordmark used as a faint paper watermark. */
+.intro__watermark {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: clamp(15rem, 38vw, 33rem);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: 0.02em;
+  color: rgba(201, 37, 80, 0.045);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Thin inset frame with small corner ticks. */
+.intro__frame {
+  position: absolute;
+  inset: clamp(1rem, 2.6vw, 1.9rem);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.intro__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 181, 140, 0.75) 16%,
+    rgba(217, 181, 140, 0.75) 84%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.94);
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 1200ms var(--ease-out);
+}
+
+.intro__line--top {
+  top: 0;
+}
+
+.intro__line--bottom {
+  bottom: 0;
+}
+
+.intro__corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.intro__corner::before,
+.intro__corner::after {
+  content: "";
+  position: absolute;
+  background: var(--color-beige);
+}
+
+.intro__corner::before {
+  width: 100%;
+  height: 1px;
+}
+
+.intro__corner::after {
+  width: 1px;
+  height: 100%;
+}
+
+.intro__corner--tl {
+  top: -1px;
+  left: -1px;
+}
+
+.intro__corner--tr {
+  top: -1px;
+  right: -1px;
+  transform: scaleX(-1);
+}
+
+.intro__corner--bl {
+  bottom: -1px;
+  left: -1px;
+  transform: scaleY(-1);
+}
+
+.intro__corner--br {
+  bottom: -1px;
+  right: -1px;
+  transform: scale(-1);
+}
+
+.intro.is-ready .intro__line {
+  opacity: 1;
+  transform: scaleX(1);
+  transition-delay: 160ms;
+}
+
+.intro.is-ready .intro__corner {
+  opacity: 1;
+  transition-delay: 480ms;
+}
+
+/* 4.2 — Content & reveal --------------------------------------------------- */
+
+.intro__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 760px);
+  text-align: center;
+}
+
+/* Gentle fade + small rise. Motion only starts once .is-ready is set. */
+.intro-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 720ms var(--ease-out),
+    transform 820ms var(--ease-out);
+  transition-delay: 0ms;
+}
+
+.intro.is-ready .intro-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: var(--delay, 0ms);
+}
+
+/* 4.3 — Logo, divider, headline, note ------------------------------------- */
+
+.intro__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.15rem);
+  margin-bottom: clamp(1.4rem, 3.4vh, 2.1rem);
+  --delay: 120ms;
+}
+
+.intro__eyebrow-line {
+  display: block;
+  width: clamp(1.5rem, 4vw, 2.75rem);
+  height: 1px;
+  background: var(--color-beige);
+  flex-shrink: 0;
+}
+
+.intro__eyebrow-text {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.intro__logo-wrap {
+  position: relative;
+  width: min(300px, 56vw);
+  margin-bottom: clamp(1.35rem, 3.2vh, 1.95rem);
+  --delay: 300ms;
+}
+
+/* A whisper of warm light behind the mark. */
+.intro__logo-wrap::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 128%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(201, 37, 80, 0.1) 0%,
+    rgba(217, 181, 140, 0.16) 48%,
+    rgba(217, 181, 140, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.intro__logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 28vh;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+/* Line — diamond — line */
+.intro__divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(240px, 62vw);
+  margin-bottom: clamp(1.25rem, 3vh, 1.85rem);
+  --delay: 600ms;
+}
+
+.intro__divider::before,
+.intro__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+}
+
+.intro__divider::before {
+  background: linear-gradient(90deg, rgba(217, 181, 140, 0), rgba(201, 37, 80, 0.38));
+}
+
+.intro__divider::after {
+  background: linear-gradient(90deg, rgba(201, 37, 80, 0.38), rgba(217, 181, 140, 0));
+}
+
+.intro__divider span {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--color-primary);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(201, 37, 80, 0.08);
+}
+
+.intro__headline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  --delay: 760ms;
+}
+
+.intro__headline-line {
+  display: block;
+  font-size: clamp(1.7rem, 3.8vw, 3.05rem);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--color-charcoal);
+  text-wrap: balance;
+}
+
+.intro__headline-line--soft {
+  margin-top: 0.18em;
+  color: var(--color-primary-deep);
+  font-style: italic;
+}
+
+.intro__note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: clamp(1.5rem, 3.4vh, 2.15rem);
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(23, 23, 23, 0.56);
+  --delay: 960ms;
+}
+
+.intro__note-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(201, 37, 80, 0.62);
+  flex-shrink: 0;
+}
+
+/* 4.4 — Exit --------------------------------------------------------------- */
+
+/* A calm fade; the content drifts up a breath as it goes. */
+.intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--intro-exit-duration) var(--ease-in-out),
+    visibility 0s linear var(--intro-exit-duration);
+}
+
+.intro.is-leaving .intro__inner {
+  transform: translateY(-8px);
+  transition: transform var(--intro-exit-duration) var(--ease-in-out);
+}
+
+
+/* ==========================================================================
+   05. Homepage shell (temporary stage)
+   --------------------------------------------------------------------------
+   Intentionally minimal. This is only the reveal target for the intro;
+   the real homepage sections will replace it in the next step.
+   ========================================================================== */
+
+.site-shell {
+  min-height: 100svh;
+  background: var(--color-offwhite);
+}
+
+.site-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.1rem, 3vw, 2rem) var(--gutter);
+}
+
+.site-header__brand img {
+  width: clamp(92px, 10vw, 124px);
+  height: auto;
+}
+
+.site-header__meta {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(23, 23, 23, 0.58);
+}
+
+.home-stage {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: clamp(7rem, 14vh, 10rem) var(--gutter) clamp(3rem, 8vh, 6rem);
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 60%),
+    var(--color-offwhite);
+  text-align: center;
+  outline: none;
+}
+
+.home-stage__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.home-stage__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--color-charcoal);
+}
+
+.home-stage__note {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(23, 23, 23, 0.58);
+}
+
+
+/* ==========================================================================
+   06. Responsive adjustments
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .intro {
+    padding:
+      clamp(3.75rem, 8vh, 4.5rem)
+      1.4rem
+      clamp(3rem, 7vh, 3.75rem);
+  }
+
+  .intro__watermark {
+    font-size: clamp(13rem, 62vw, 20rem);
+  }
+
+  .intro__logo-wrap {
+    width: min(250px, 62vw);
+  }
+
+  .intro__logo {
+    max-height: 24vh;
+  }
+
+  .intro__headline-line {
+    font-size: clamp(1.55rem, 7.2vw, 2.15rem);
+  }
+
+  .intro__note {
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    gap: 0.55rem;
+  }
+
+  .site-header__meta {
+    display: none;
+  }
+}
+
+/* Short landscape screens (e.g. phones turned sideways) */
+@media (max-height: 560px) and (orientation: landscape) {
+  .intro {
+    padding:
+      clamp(2.5rem, 6vh, 3.25rem)
+      clamp(2rem, 6vw, 4rem)
+      clamp(2.25rem, 6vh, 3rem);
+  }
+
+  .intro__eyebrow {
+    margin-bottom: 0.65rem;
+  }
+
+  .intro__logo-wrap {
+    width: min(190px, 26vw);
+    margin-bottom: 0.65rem;
+  }
+
+  .intro__logo {
+    max-height: 30vh;
+  }
+
+  .intro__divider {
+    margin-bottom: 0.65rem;
+    width: min(200px, 40vw);
+  }
+
+  .intro__headline-line {
+    font-size: clamp(1.35rem, 2.8vw, 2rem);
+  }
+
+  .intro__note {
+    margin-top: 0.75rem;
+  }
+
+  .intro__watermark {
+    font-size: clamp(10rem, 26vw, 18rem);
+  }
+}
+
+
+/* ==========================================================================
+   07. Reduced motion
+   --------------------------------------------------------------------------
+   The intro is bypassed entirely in JS for reduced motion. These rules are
+   a safety net for any motion that might still occur.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
